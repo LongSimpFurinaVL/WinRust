@@ -937,10 +937,12 @@ pub(super) unsafe fn start_logo(dc: HDC, r: RECT, hover: f32, press: f32) {
     if size.is_some() {
         t = t.clamp(1, ((r.right - r.left).min(r.bottom - r.top) / 2 - g).max(1));
     }
-    let tint = [mix(pal().accent, pal().text, 0.35), mix(pal().accent, pal().text, 0.15), mix(pal().accent, pal().text, 0.15), pal().accent];
-    for (k, (dx, dy)) in [(-1, -1), (0, -1), (-1, 0), (0, 0)].into_iter().enumerate() {
-        let (px, py) = (cx + if dx < 0 { -t - g } else { g }, mid + if dy < 0 { -t - g } else { g });
-        unsafe { fill(dc, RECT { left: px, top: py, right: px + t, bottom: py + t }, tint[k], sc(3)) };
+    // Windows 11 uses four flat blue squares with a one-gap cross between them.
+    let blue = 0x00D4_7800; // RGB(0, 120, 212) as a Win32 COLORREF
+    let (left, top) = (cx - t - g / 2, mid - t - g / 2);
+    for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+        let (px, py) = (left + dx * (t + g), top + dy * (t + g));
+        unsafe { fill(dc, RECT { left: px, top: py, right: px + t, bottom: py + t }, blue, 0) };
     }
 }
 
