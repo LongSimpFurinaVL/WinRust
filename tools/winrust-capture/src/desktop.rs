@@ -1,6 +1,6 @@
 use image::RgbaImage;
 use std::{ffi::c_void, ptr::{null, null_mut}};
-use windows_sys::Win32::{
+use windows_sys::{core::BOOL, Win32::{
     core::BOOL,
     Foundation::{HWND, LPARAM, RECT},
     Graphics::Gdi::*,

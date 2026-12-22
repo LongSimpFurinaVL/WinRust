@@ -280,7 +280,7 @@ impl eframe::App for Capture {
                     ui.selectable_value(&mut self.highlight, false, "Bút");
                     ui.selectable_value(&mut self.highlight, true, "Tô sáng");
                     ui.color_edit_button_srgba(&mut self.ink);
-                    ui.add(egui::Slider::new(&mut self.thickness, 1.0..=35.0).text("Độ dày"));
+                    ui.add(egui::Slider::new(&mut self.thickness, 1.0_f32..=35.0).text("Độ dày"));
                     if ui.add_enabled(self.undo.is_some(), egui::Button::new("Hoàn tác")).clicked() {
                         if let Some(img) = self.undo.take() {
                             self.preview = Some(texture(ctx, "capture", &img));
@@ -370,8 +370,8 @@ impl Selection {
             painter.rect_filled(rect, 0.0, Color32::from_black_alpha(115));
             let dimensions = [self.desktop.image.width() as f32, self.desktop.image.height() as f32];
             let to_image = |p: Pos2| [
-                ((p.x - rect.left()) / rect.width()).clamp(0.0, 1.0) * dimensions[0],
-                ((p.y - rect.top()) / rect.height()).clamp(0.0, 1.0) * dimensions[1],
+                ((p.x - rect.left()) / rect.width()).clamp(0.0_f32, 1.0) * dimensions[0],
+                ((p.y - rect.top()) / rect.height()).clamp(0.0_f32, 1.0) * dimensions[1],
             ];
             let to_view = |p: [f32; 2]| Pos2::new(rect.left() + p[0] * rect.width() / dimensions[0],
                 rect.top() + p[1] * rect.height() / dimensions[1]);
@@ -439,8 +439,8 @@ fn crop(mut image: RgbaImage, [l,t,r,b]: [i32; 4]) -> Option<RgbaImage> {
 fn crop_freeform(image: RgbaImage, points: &[[f32; 2]]) -> Option<RgbaImage> {
     let l = points.iter().map(|p| p[0]).fold(f32::INFINITY, f32::min).floor() as i32;
     let t = points.iter().map(|p| p[1]).fold(f32::INFINITY, f32::min).floor() as i32;
-    let r = points.iter().map(|p| p[0]).fold(0.0, f32::max).ceil() as i32;
-    let b = points.iter().map(|p| p[1]).fold(0.0, f32::max).ceil() as i32;
+    let r = points.iter().map(|p| p[0]).fold(0.0_f32, f32::max).ceil() as i32;
+    let b = points.iter().map(|p| p[1]).fold(0.0_f32, f32::max).ceil() as i32;
     let mut image = crop(image, [l,t,r,b])?;
     let mut xs = Vec::with_capacity(points.len());
     for (y, row) in image.rows_mut().enumerate() {
