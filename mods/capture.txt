@@ -1,0 +1,2 @@
+command Capture region = "%ProgramFiles%\topbar\topbar.exe" --clip
+command Record screen region = "%ProgramFiles%\topbar\topbar.exe" --clip video

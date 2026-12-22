@@ -8,3 +8,4 @@ window-snap.rhai | Window snapper | Global hotkeys to snap the active window lef
 media-widget.rhai | Media controller | Media playback hotkeys and quick commands for play/pause, next, previous, and mute | Resolutefemi
 snippets.rhai | Text snippets | Expands ;date, ;time, and ;sig into formatted text anywhere you type | Resolutefemi
 tianyungong.rhai | 西螺天云宮萬年曆 | Offline lunar dates, solar terms, reminders and clock format previews in Traditional Chinese | eric2100
+capture.txt | Capture and record | Opens the WinRust region capture or screen recorder | LongSimpFurinaVL
