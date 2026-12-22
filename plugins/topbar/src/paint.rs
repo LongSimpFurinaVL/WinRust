@@ -925,7 +925,8 @@ pub(super) fn navigation_px(r: RECT) -> Option<i32> {
 }
 
 pub(super) unsafe fn start_logo(dc: HDC, r: RECT, hover: f32, press: f32) {
-    if win7() {
+    let icon = opt(Opt::StartIcon);
+    if icon == 10 || (icon != 11 && win7()) {
         win10_logo(dc, r, hover, press);
         return;
     }
@@ -947,7 +948,7 @@ pub(super) unsafe fn start_logo(dc: HDC, r: RECT, hover: f32, press: f32) {
 }
 
 /// The Windows 10 Start logo: four light panes in a gentle perspective (the right side a little taller), growing on
-/// hover and squeezing on click. On the dark Windows 7 bar it is the classic white logo with a hint of the accent.
+/// hover and squeezing on click. Its color follows the current theme for contrast.
 unsafe fn win10_logo(dc: HDC, r: RECT, hover: f32, press: f32) {
     use windows_sys::Win32::Graphics::GdiPlus::{GdipFillPolygonI, Point};
     let p = pal();

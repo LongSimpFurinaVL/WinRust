@@ -152,7 +152,7 @@ unsafe fn reset_section(h: HWND, s: usize) {
             st::set_align_left(!i18n::win11());
             st::set_start_left(false);
             st::set_tray_all(false);
-            off!(Opt::StartFirst, Opt::NeverCombine, Opt::NoSearch, Opt::SearchPill, Opt::NoTaskView, Opt::NoStore, Opt::StartGrid, Opt::StartAll, Opt::NoDiscordCount, Opt::Keyboard, Opt::NoGear, Opt::NoStartPins, Opt::RecycleBin, Opt::PowerOrder, Opt::CpuWidget, Opt::MemWidget, Opt::GpuWidget, Opt::NetWidget, Opt::CompactStats);
+            off!(Opt::StartFirst, Opt::StartIcon, Opt::NeverCombine, Opt::NoSearch, Opt::SearchPill, Opt::NoTaskView, Opt::NoStore, Opt::StartGrid, Opt::StartAll, Opt::NoDiscordCount, Opt::Keyboard, Opt::NoGear, Opt::NoStartPins, Opt::RecycleBin, Opt::PowerOrder, Opt::CpuWidget, Opt::MemWidget, Opt::GpuWidget, Opt::NetWidget, Opt::CompactStats);
             crate::set_power_shown(true);
             refresh_buttons();
             second::invalidate();
@@ -1108,6 +1108,14 @@ unsafe fn rows(s: usize) -> Vec<Row> {
                 }),
                 choice(t!("Кнопка Пуск", "Start button", ja: "スタート ボタン", pt: "Botão Iniciar", zh: "开始按钮", es: "Botón Inicio", de: "Start-Schaltfläche", fr: "Bouton Démarrer", tr: "Başlat düğmesi", tw: "「開始」按鈕", ko: "시작 버튼", uk: "Кнопка «Пуск»"), &start, st::start_left(), |on| {
                     st::set_start_left(on);
+                    relook(true);
+                }),
+                choice(t!("Значок кнопки Пуск", "Start icon", ja: "スタート アイコン", pt: "Ícone do Iniciar", zh: "开始按钮图标", cs: "Ikona tlačítka Start", es: "Icono de Inicio", de: "Startsymbol", fr: "Icône de Démarrer", tr: "Başlat simgesi", tw: "「開始」按鈕圖示", ko: "시작 아이콘", uk: "Піктограма кнопки «Пуск»"), &[
+                    (0, t!("По теме", "Follow theme", ja: "テーマに従う", pt: "Seguir o tema", zh: "跟随主题", cs: "Podle motivu", es: "Según el tema", de: "Wie Design", fr: "Selon le thème", tr: "Temayı izle", tw: "跟隨佈景主題", ko: "테마 따르기", uk: "За темою").to_string()),
+                    (10, "Windows 10".to_string()),
+                    (11, "Windows 11".to_string()),
+                ], match crate::opt(Opt::StartIcon) { 10 => 10, 11 => 11, _ => 0 }, |v| {
+                    crate::set_opt(Opt::StartIcon, v);
                     relook(true);
                 }),
                 toggle(t!("Пуск перед поиском и задачами", "Start before Search and Task View", ja: "スタートを検索とタスク ビューの前に", pt: "Iniciar antes da Pesquisa e da Visão de Tarefas", zh: "开始按钮在搜索和任务视图之前", es: "Inicio antes de Buscar y Vista de tareas", de: "Start vor Suche und Aufgabenansicht", fr: "Démarrer avant Recherche et Affichage des tâches", tr: "Başlat, Arama ve Görev Görünümü'nden önce", tw: "「開始」按鈕位於「搜尋」和「工作檢視」之前", ko: "시작 버튼을 검색 및 작업 보기 앞에 배치", uk: "Пуск перед пошуком і завданнями"), crate::opt(Opt::StartFirst) != 0, tb(|| flip(Opt::StartFirst))),
