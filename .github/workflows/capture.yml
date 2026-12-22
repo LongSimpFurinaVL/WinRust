@@ -1,0 +1,24 @@
+name: WinRust Capture
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: tools/winrust-capture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/winrust-capture
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinRust-Capture
+          path: tools/winrust-capture/target/release/winrust-capture.exe
+          if-no-files-found: error
