@@ -50,3 +50,17 @@ An IME candidate-window failure and Settings activation error were reported in
 the same session after a live shell hand-off. A clean sign-in and IME regression
 testing are still required; wallpaper recovery is not evidence that all shell
 experiences work. No IME preferences are changed by this patch.
+
+## Snipping Tool
+
+The Windows capture overlay depends on Explorer running as the shell. If
+Snipping Tool opens but **New** reports "Class is not registered" while
+rs-shell replaces Explorer, try NativeDesktop and a clean sign-in. This keeps
+Topbar, its Start menu, and installed WinRust tools. Explorer handles desktop
+icons and their context menus in this mode.
+
+From the repository root, run `.\scripts\native-desktop.ps1 -Mode Enable` as the
+desktop user. Use `-Mode Status` to check the setting and `-Mode Disable` to
+restore the saved replacement preference after the next sign-in. Retest
+**Snipping Tool → New** directly. WinRust's Win+Shift+S shortcut can still
+open WinRust's capture overlay and does not verify the Windows app.
