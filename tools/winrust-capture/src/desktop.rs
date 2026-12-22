@@ -82,3 +82,14 @@ pub fn place_overlay(origin: [i32; 2], size: [u32; 2]) -> bool {
             size[0] as i32, size[1] as i32, SWP_SHOWWINDOW) != 0
     }
 }
+
+pub fn root_visible(visible: bool, asynchronous: bool) {
+    let title: Vec<u16> = "WinRust Capture".encode_utf16().chain([0]).collect();
+    unsafe {
+        let hwnd = FindWindowW(null(), title.as_ptr());
+        if !hwnd.is_null() {
+            let mode = if visible { SW_SHOWNOACTIVATE } else { SW_HIDE };
+            if asynchronous { ShowWindowAsync(hwnd, mode); } else { ShowWindow(hwnd, mode); }
+        }
+    }
+}
