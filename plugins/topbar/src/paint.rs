@@ -947,20 +947,20 @@ pub(super) unsafe fn start_logo(dc: HDC, r: RECT, hover: f32, press: f32) {
     }
 }
 
-/// The Windows 10 Start logo: four light panes in a gentle perspective (the right side a little taller), growing on
+/// The Windows 10 Start logo: four panes in perspective with a wider right column, growing on
 /// hover and squeezing on click. Its color follows the current theme for contrast.
 unsafe fn win10_logo(dc: HDC, r: RECT, hover: f32, press: f32) {
-    use windows_sys::Win32::Graphics::GdiPlus::{GdipFillPolygonI, Point};
+    use windows_sys::Win32::Graphics::GdiPlus::{GdipFillPolygon, PointF};
     let p = pal();
     let (cx, cy) = ((r.left + r.right) as f32 / 2.0, (r.top + r.bottom) as f32 / 2.0);
-    let side = (((r.bottom - r.top) as f32 * 0.40) * (1.0 + 0.08 * hover) * (1.0 - 0.10 * press)).max(6.0);
+    let side = (((r.bottom - r.top).min(r.right - r.left) as f32 * 0.49) * (1.0 + 0.08 * hover) * (1.0 - 0.10 * press)).max(6.0);
     let col = mix(p.text, p.accent, (0.55 * hover).min(1.0));
     let (x0, x1) = (cx - side / 2.0, cx + side / 2.0);
-    let (tl, bl) = (cy - side * 0.42, cy + side * 0.42);
+    let (tl, bl) = (cy - side * 0.357, cy + side * 0.357);
     let (tr, br) = (cy - side * 0.50, cy + side * 0.50);
-    let gap = (side * 0.085).max(1.0);
+    let gap = (side * 0.048).max(1.0);
     let half = gap / 2.0;
-    let xm = (x0 + x1) / 2.0;
+    let xm = x0 + side * 0.429;
     let edge = |x: f32| {
         let t = ((x - x0) / side).clamp(0.0, 1.0);
         (tl + (tr - tl) * t, bl + (br - bl) * t)
@@ -987,10 +987,28 @@ unsafe fn win10_logo(dc: HDC, r: RECT, hover: f32, press: f32) {
         }
         let (ta, ba) = edge(xa);
         let (tb, bb) = edge(xb);
-        let (ma, mb) = ((ta + ba) / 2.0, (tb + bb) / 2.0);
-        let q = |x: f32, y: f32| Point { X: x.round() as i32, Y: y.round() as i32 };
-        let pts = if top { [q(xa, ta), q(xb, tb), q(xb, mb - half), q(xa, ma - half)] } else { [q(xa, ma + half), q(xb, mb + half), q(xb, bb), q(xa, ba)] };
-        GdipFillPolygonI(g, br as *mut GpBrush, pts.as_ptr(), 4, FillModeAlternate);
+        let corners = if top {
+            [(xa, ta), (xb, tb), (xb, cy - half), (xa, cy - half)]
+        } else {
+            [(xa, cy + half), (xb, cy + half), (xb, bb), (xa, ba)]
+        };
+        let radius = side * 0.026;
+        let inset = |corner: (f32, f32), neighbor: (f32, f32)| {
+            let (dx, dy) = (neighbor.0 - corner.0, neighbor.1 - corner.1);
+            let scale = radius / dx.hypot(dy);
+            (corner.0 + dx * scale, corner.1 + dy * scale)
+        };
+        let points: [PointF; 20] = std::array::from_fn(|i| {
+            let k = i / 5;
+            let corner = corners[k];
+            let start = inset(corner, corners[(k + 3) % 4]);
+            let end = inset(corner, corners[(k + 1) % 4]);
+            let t = (i % 5) as f32 / 4.0;
+            let u = 1.0 - t;
+            let curve = |a: f32, b: f32, c: f32| u * u * a + 2.0 * u * t * b + t * t * c;
+            PointF { X: curve(start.0, corner.0, end.0), Y: curve(start.1, corner.1, end.1) }
+        });
+        GdipFillPolygon(g, br as *mut GpBrush, points.as_ptr(), points.len() as i32, FillModeAlternate);
     };
     for (xa, xb) in [(x0, xm - half), (xm + half, x1)] {
         pane(xa, xb, true);
