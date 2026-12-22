@@ -933,7 +933,7 @@ pub(super) unsafe fn start_logo(dc: HDC, r: RECT, hover: f32, press: f32) {
     let (cx, mid) = ((r.left + r.right) / 2, (r.top + r.bottom) / 2);
     let g = sc(1).max(1);
     let size = navigation_px(r);
-    let tile = app_icon::start_tile(size, g, icon_sc(8));
+    let tile = app_icon::start_tile(size, g, icon_sc(9));
     let mut t = (tile as f32 * (1.0 + 0.12 * hover) * (1.0 - 0.2 * press)) as i32;
     if size.is_some() {
         t = t.clamp(1, ((r.right - r.left).min(r.bottom - r.top) / 2 - g).max(1));
