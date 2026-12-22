@@ -61,6 +61,16 @@ fn main() -> eframe::Result {
         style.visuals.panel_fill = Color32::from_rgb(19, 32, 35);
         style.visuals.selection.bg_fill = Color32::from_rgb(21, 111, 96);
         cc.egui_ctx.set_style(style);
+        if let Some(dir) = std::env::var_os("WINDIR") {
+            let font = PathBuf::from(dir).join("Fonts").join("segoeui.ttf");
+            if let Ok(bytes) = std::fs::read(font) {
+                let mut fonts = egui::FontDefinitions::default();
+                let name = "Segoe UI".to_owned();
+                fonts.font_data.insert(name.clone(), egui::FontData::from_owned(bytes).into());
+                fonts.families.entry(egui::FontFamily::Proportional).or_default().insert(0, name);
+                cc.egui_ctx.set_fonts(fonts);
+            }
+        }
         Ok(Box::new(Capture {
             shape: Shape::Rectangle, video_mode: false, seconds: 0, pending: None, selector: None,
             receiver: None, photo: None, preview: None, video: None, ocr: None,
@@ -86,7 +96,6 @@ fn texture(ctx: &egui::Context, name: &str, image: &RgbaImage) -> egui::TextureH
 impl Capture {
     fn begin(&mut self, ctx: &egui::Context) {
         self.pending = Some(Instant::now() + Duration::from_millis(220) + Duration::from_secs(self.seconds));
-        ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
         ctx.request_repaint_after(Duration::from_millis(220) + Duration::from_secs(self.seconds));
     }
 
@@ -113,6 +122,7 @@ impl Capture {
         }
         self.pending = None;
         if self.video_mode {
+            desktop::root_visible(false, false);
             let (tx, rx) = mpsc::channel();
             let ctx = ctx.clone();
             std::thread::spawn(move || {
@@ -121,11 +131,18 @@ impl Capture {
                     (file, image)
                 })).map_err(|e| e.to_string());
                 let _ = tx.send(Job::Video(result));
+                desktop::root_visible(true, true);
                 ctx.request_repaint();
             });
             self.receiver = Some(rx);
         } else {
-            match Desktop::grab() {
+            // The root remains visible during the timer and while the selector is active,
+            // so winit can deliver redraws. Hide only for the snapshot itself.
+            desktop::root_visible(false, false);
+            std::thread::sleep(Duration::from_millis(80));
+            let snapshot = Desktop::grab();
+            desktop::root_visible(true, false);
+            match snapshot {
                 Ok(desktop) if self.shape == Shape::Full => {
                     self.replace_photo(ctx, desktop.image);
                     Self::restore(ctx);
@@ -240,6 +257,11 @@ impl eframe::App for Capture {
                 ui.selectable_value(&mut self.video_mode, false, "Ảnh");
                 ui.selectable_value(&mut self.video_mode, true, "Video");
                 ui.separator();
+                if let Some(due) = self.pending {
+                    let remaining = due.saturating_duration_since(Instant::now()).as_secs_f32().ceil() as u64;
+                    ui.label(format!("Còn {remaining} giây"));
+                    ctx.request_repaint_after(Duration::from_millis(100));
+                }
                 ui.add_enabled_ui(!self.video_mode, |ui| {
                     egui::ComboBox::from_id_salt("shape").selected_text(self.shape.name()).show_ui(ui, |ui| {
                         for mode in [Shape::Rectangle, Shape::Window, Shape::Full, Shape::Freeform] {
