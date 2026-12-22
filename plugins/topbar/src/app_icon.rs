@@ -41,8 +41,8 @@ pub fn navigation_px(setting: u32, scale: f32, slot: i32) -> Option<i32> {
 }
 
 /// The requested width includes the gap between the two tiles.
-pub fn start_tile(px: Option<i32>, gap: i32, original: i32) -> i32 {
-    px.map_or(original, |width| (width / 2 - gap).max(1))
+pub fn start_tile(width: i32, gap: i32) -> i32 {
+    ((width - gap) / 2).max(1)
 }
 
 #[cfg(test)]
@@ -65,10 +65,10 @@ mod tests {
         assert_eq!(navigation_px(24, 2.0, 112), Some(48));
         assert_eq!(navigation_px(32, 1.0, 16), Some(14));
         assert_eq!(navigation_px(32, 1.0, 0), Some(1));
-        assert_eq!(start_tile(Some(24), 1, 6), 11);
-        assert_eq!(start_tile(Some(48), 2, 12), 22);
-        assert_eq!(start_tile(None, 1, 6), 6);
-        assert_eq!(start_tile(Some(1), 1, 6), 1);
+        assert_eq!(start_tile(24, 1), 11);
+        assert_eq!(start_tile(48, 2), 23);
+        assert_eq!(start_tile(25, 1), 12);
+        assert_eq!(start_tile(1, 1), 1);
     }
 
     #[test]

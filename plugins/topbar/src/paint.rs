@@ -757,7 +757,7 @@ pub(super) unsafe fn paint(hwnd: HWND) {
                 fill(dc, r, mix(pal().bg, pal().accent, 0.4), rad);
             }
             if i == 0 {
-                // Windows logo in four tiles, lit from the top left; grows a little on hover, squeezes on click
+                // The Start logo grows a little on hover and squeezes on click.
                 start_logo(dc, r, th, tp);
                 continue;
             }
@@ -920,8 +920,10 @@ pub(super) unsafe fn paint(hwnd: HWND) {
 }
 
 /// Use the same scaled size on each bar without changing hit targets.
-pub(super) fn navigation_px(r: RECT) -> Option<i32> {
-    app_icon::navigation_px(opt(Opt::NavigationIconPx), display_scale(), (r.right - r.left).min(r.bottom - r.top))
+pub(super) fn navigation_px(r: RECT) -> i32 {
+    let slot = (r.right - r.left).min(r.bottom - r.top);
+    app_icon::navigation_px(opt(Opt::NavigationIconPx), display_scale(), slot)
+        .unwrap_or_else(|| icon_px().min((slot - sc(6)).max(1)))
 }
 
 pub(super) unsafe fn start_logo(dc: HDC, r: RECT, hover: f32, press: f32) {
@@ -932,12 +934,9 @@ pub(super) unsafe fn start_logo(dc: HDC, r: RECT, hover: f32, press: f32) {
     }
     let (cx, mid) = ((r.left + r.right) / 2, (r.top + r.bottom) / 2);
     let g = sc(1).max(1);
-    let size = navigation_px(r);
-    let tile = app_icon::start_tile(size, g, icon_sc(9));
-    let mut t = (tile as f32 * (1.0 + 0.12 * hover) * (1.0 - 0.2 * press)) as i32;
-    if size.is_some() {
-        t = t.clamp(1, ((r.right - r.left).min(r.bottom - r.top) / 2 - g).max(1));
-    }
+    let tile = app_icon::start_tile(navigation_px(r), g);
+    let t = (tile as f32 * (1.0 + 0.12 * hover) * (1.0 - 0.2 * press)).round() as i32;
+    let t = t.clamp(1, app_icon::start_tile((r.right - r.left).min(r.bottom - r.top), g));
     // Windows 11 uses four flat blue squares with a one-gap cross between them.
     let blue = 0x00D4_7800; // RGB(0, 120, 212) as a Win32 COLORREF
     let (left, top) = (cx - t - g / 2, mid - t - g / 2);
@@ -953,7 +952,9 @@ unsafe fn win10_logo(dc: HDC, r: RECT, hover: f32, press: f32) {
     use windows_sys::Win32::Graphics::GdiPlus::{GdipFillPolygon, PointF};
     let p = pal();
     let (cx, cy) = ((r.left + r.right) as f32 / 2.0, (r.top + r.bottom) as f32 / 2.0);
-    let side = (((r.bottom - r.top).min(r.right - r.left) as f32 * 0.49) * (1.0 + 0.08 * hover) * (1.0 - 0.10 * press)).max(6.0);
+    let slot = (r.bottom - r.top).min(r.right - r.left).max(1) as f32;
+    let size = navigation_px(r) as f32;
+    let side = (size * (1.0 + 0.08 * hover) * (1.0 - 0.10 * press)).clamp(1.0, slot);
     let col = mix(p.text, p.accent, (0.55 * hover).min(1.0));
     let (x0, x1) = (cx - side / 2.0, cx + side / 2.0);
     let (tl, bl) = (cy - side * 0.357, cy + side * 0.357);
