@@ -461,6 +461,7 @@ mod tests {
         }
         let set = |k: Opt, v| opt_vals()[k as usize].store(v, Relaxed);
         set(Opt::RecycleBin, 1);
+        set(Opt::AppIconPx, 16); // Auto navigation icons follow app icons.
         set(Opt::NavigationIconPx, 24);
         set(Opt::TrayIconPx, 22);
         let client = RECT { left: 0, top: 0, right: 512, bottom: 56 };
